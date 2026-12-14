@@ -65,7 +65,8 @@ main{max-width:1000px;margin:0 auto;padding:10px 14px 40px;display:grid;grid-tem
 .stage{display:flex;flex-direction:column;gap:10px}
 .canvas-holder{position:relative;display:flex;align-items:center;justify-content:center;min-height:300px;max-height:62vh;overflow:hidden;border-radius:12px;background:
   repeating-conic-gradient(#f6f1fa 0% 25%, #fff 0% 50%) 0 0/22px 22px}
-#preview{display:block;max-width:100%;max-height:62vh}
+#preview{display:block;max-width:100%;height:auto}
+/* 手机地址栏收展会使 vh 变化：画布只显式设宽、高按固有比例自适应（fitPreview），禁止再用 max-height 单轴压缩以防变形 */
 .stage-info{font-size:12px;color:var(--muted);text-align:center;line-height:1.7;word-break:break-all}
 .badge{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:99px;padding:4px 12px;margin-right:6px}
 .badge.soft{background:#efe7f6;color:var(--ink);font-weight:500}
@@ -138,8 +139,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 @media(min-width:960px){
   main{grid-template-columns:1fr 380px;align-items:start}
-  .canvas-holder{max-height:70vh}
-  #preview{max-height:70vh}
+  .canvas-holder{max-height:72vh}
   .quick-row .btn-grad{grid-column:auto}
 }
 @media(max-width:390px){
@@ -566,13 +566,14 @@ function putPreview(img){
   preview.getContext('2d').putImageData(img,0,0);
   if(state.crop.active) positionCropOverlay();
 }
-/* 显式设置 canvas 的 CSS 尺寸，避免 flex 对“固有尺寸≠CSS尺寸”的 canvas 计算静态位置出错 */
+/* 显式设置 canvas 的 CSS 宽度，高度交给固有纵横比，防止地址栏收展时 max-height 单轴压缩导致照片变形 */
 function fitPreview(){
   const maxW = canvasHolder.clientWidth;
   const maxH = Math.round(window.innerHeight*0.62);
   const s = Math.min(maxW/preview.width, maxH/preview.height, 1);
+  preview.style.aspectRatio = preview.width + ' / ' + preview.height;
   preview.style.width  = Math.round(preview.width*s)+'px';
-  preview.style.height = Math.round(preview.height*s)+'px';
+  preview.style.height = 'auto';
 }
 function renderLo(){ if(state.srcLo) putPreview(pipeline(state.srcLo, state.params)); }
 function renderHi(){ if(state.srcHi) putPreview(pipeline(state.srcHi, state.params)); }
